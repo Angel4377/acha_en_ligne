@@ -1,0 +1,84 @@
+server:
+  port: 5173
+
+spring:
+  application:
+    name: achat-en-ligne-ms
+
+
+  datasource:
+        url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:achat-db}
+        username: ${DB_USERNAME:postgres}
+        password: ${DB_PASSWORD:passer}
+        driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+        cache:
+          type: redis
+
+          data:
+            redis:
+              host: localhost
+              port: 6379
+              timeout: 60000
+              ssl:
+                enabled: false
+                #  Swagger
+                springdoc:
+                  api-docs:
+                    path: /api-docs
+                  swagger-ui:
+                    path: /swagger-ui.html
+                    operations-sorter: method
+        management:
+          endpoints:
+            web:
+              exposure:
+                include: health,info,metrics
+
+          endpoint:
+            health:
+              show-details: ALWAYS
+
+          health:
+            redis:
+              enabled: true
+            probes:
+              enabled: true
+
+        info:
+          application:
+            name: achat-en-ligne-ms
+            version: '@project.version@'
+
+            wavefront:
+              application:
+                name: achat-en-ligne-ms
+
+            logging:
+              level:
+                org:
+                  springframework:
+                    web: DEBUG
+              file:
+                name: logs/logs.log
+
+                spring:
+                  security:
+                    user:
+                      name: disabled
+
+
+
+
+
+
+
+
