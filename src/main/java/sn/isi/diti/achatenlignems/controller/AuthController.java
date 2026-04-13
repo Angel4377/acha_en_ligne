@@ -14,37 +14,37 @@ import sn.isi.diti.achatenlignems.entities.UserAccount;
 import sn.isi.diti.achatenlignems.service.IUserAccountService;
 import sn.isi.diti.achatenlignems.service.JwtService;
 
-    @RestController
-    @RequestMapping("/auth")
-    @RequiredArgsConstructor
-    @Tag(name = "Authentification", description = "Register et Login")
-    public class AuthController {
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+@Tag(name = "Authentification", description = "Register et Login")
+public class AuthController {
 
-        private final IUserAccountService userService;
-        private final JwtService jwtService;
-        private final PasswordEncoder passwordEncoder;
+    private final IUserAccountService userService;
+    private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
-        @Operation(summary = "Créer un compte")
-        @PostMapping("/register")
-        public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
-            UserAccount user = new UserAccount();
-            user.setEmail(request.getEmail());
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-            userService.save(user);
-            return ResponseEntity.status(HttpStatus.CREATED).body("Compte créé avec succès");
+    @Operation(summary = "Créer un compte")
+    @PostMapping("/register")
+    public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
+        UserAccount user = new UserAccount();
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        userService.save(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body("Compte créé avec succès");
+    }
+
+    @Operation(summary = "Se connecter et obtenir un token JWT")
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+        UserAccount user = userService.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
         }
 
-        @Operation(summary = "Se connecter et obtenir un token JWT")
-        @PostMapping("/login")
-        public ResponseEntity<String> login(@RequestBody LoginRequest request) {
-            UserAccount user = userService.findByEmail(request.getEmail())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides"));
-
-            if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
-            }
-
-            return ResponseEntity.ok(jwtService.generateToken(user.getEmail()));
-        }
+        return ResponseEntity.ok(jwtService.generateToken(user.getEmail()));
+    }
 
 }
